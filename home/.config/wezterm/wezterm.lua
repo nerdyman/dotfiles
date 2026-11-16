@@ -17,6 +17,7 @@ end
 
 -- Meta
 config.automatically_reload_config = true
+config.audible_bell = 'Disabled'
 
 -- Rendering
 config.freetype_load_flags = 'NO_HINTING'
