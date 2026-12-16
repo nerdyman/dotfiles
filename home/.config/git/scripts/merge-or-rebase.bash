@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# git-merge-or-rebase <ref>: read-only check of whether to merge or rebase the current branch onto <ref>.
+# git-merge-or-rebase [ref]: read-only check of whether to merge or rebase the current branch onto [ref].
+# [ref] defaults to origin/<current branch>.
 set -euo pipefail
 
-target="${1:?usage: git merge-or-rebase <ref>}"
+head_branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ $# -eq 0 ] && [ "$head_branch" = "HEAD" ]; then echo "detached HEAD: pass a ref" >&2; exit 2; fi
+
+target="${1:-origin/$head_branch}"
 git rev-parse --verify --quiet "$target^{commit}" >/dev/null || { echo "unknown ref: $target" >&2; exit 2; }
 
-head_branch="$(git rev-parse --abbrev-ref HEAD)"
 base="$(git merge-base HEAD "$target")"
 read -r behind ahead < <(git rev-list --left-right --count "$target...HEAD")
 echo "$head_branch is $ahead ahead, $behind behind $target"
