@@ -34,4 +34,10 @@ fi
 dirty="$(git status --porcelain --untracked-files=no | wc -l | tr -d " ")"
 [ "$dirty" -gt 0 ] && echo "Uncommitted tracked changes: $dirty files (commit or stash first)"
 
-if [ "$pushed" -gt 0 ]; then echo "Recommendation: merge (rebase needs a force-push)"; else echo "Recommendation: rebase (own commits are unpushed)"; fi
+if [ "$target" = "$upstream" ]; then
+  echo "Recommendation: merge ($target has commits you don't have)"
+elif [ "$pushed" -gt 0 ]; then
+  echo "Recommendation: merge (rebase needs a force-push)"
+else
+  echo "Recommendation: rebase (own commits are unpushed)"
+fi
